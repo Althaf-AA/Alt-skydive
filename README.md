@@ -9,7 +9,7 @@
 [![Download for Windows](https://img.shields.io/badge/Download-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Althaf-AA/Alt-skydive/releases/latest/download/Althaf-Windows-Setup.exe)
 [![Download for Mac](<https://img.shields.io/badge/Download-Mac%20(Apple%20silicon)-111111?style=for-the-badge&logo=apple&logoColor=white>)](https://github.com/Althaf-AA/Alt-skydive/releases/latest/download/Althaf-Mac-AppleSilicon.dmg)
 
-<img src="media/home.png" width="900" alt="Althaf home screen in its dark green theme" />
+<img src="app/alt-bg.png" width="900" alt="Althaf's technology background" />
 
 </div>
 
