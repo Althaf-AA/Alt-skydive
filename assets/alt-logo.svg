@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440">
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b4ec96" />
+      <stop offset="1" stop-color="#d9b45a" />
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#mark)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 310 204 82l112 228M137 220h134" stroke-width="24" />
+    <path d="M364 116v194h112M364 116h126M550 116h206M653 116v194" stroke-width="24" />
+  </g>
+  <path d="M204 82 92 310h45l89-181 89 181h45L248 82z" fill="#8fdc6a" opacity=".16" />
+  <text
+    x="450"
+    y="390"
+    fill="#e8efe2"
+    font-family="Segoe UI, Arial, sans-serif"
+    font-size="35"
+    font-weight="600"
+    letter-spacing="12"
+    text-anchor="middle"
+  >ALTHAF</text>
+</svg>
