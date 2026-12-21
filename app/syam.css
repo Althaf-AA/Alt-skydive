@@ -141,10 +141,10 @@ main {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  /* Keep the technology scene as a subdued dashboard backdrop. */
+  /* Keep the uploaded technology image subdued behind the dashboard. */
   background:
     linear-gradient(#07101e78, #07101e62 48%, #07101eb8),
-    url("doom-bg.png") center / cover no-repeat,
+    url("alt-bg.png") center / cover no-repeat,
     var(--bg);
 }
 header,

@@ -46,7 +46,7 @@ const assistantName = () => {
       ),
     );
     if (assistantNames.valid(saved))
-      return saved.toLowerCase() === "syam"
+      return assistantNames.isLegacyDefault(saved)
         ? assistantNames.DEFAULT_NAME
         : saved;
   } catch {}

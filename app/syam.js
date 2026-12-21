@@ -49,7 +49,7 @@ function start(adapter) {
   try {
     const saved = nameOf.clean(fs.readFileSync(namePath, "utf8"));
     if (nameOf.valid(saved))
-      name = saved.toLowerCase() === "syam" ? nameOf.DEFAULT_NAME : saved;
+      name = nameOf.isLegacyDefault(saved) ? nameOf.DEFAULT_NAME : saved;
   } catch {}
   setName(name);
   // "Hey Althaf" typed into the box counts as the wake word too.
