@@ -4,70 +4,87 @@ const fs = require("node:fs");
 const path = require("node:path");
 const prettier = require("prettier");
 const design = require("../scripts/design");
-
-const tokens = JSON.parse(design.read("tokens.json"));
-const html = design.read("prototype.html");
-const groups = design.screens(html);
-const items = groups.flatMap((group) => group.items);
+const unavailable =
+  !fs.existsSync(design.file("tokens.json")) &&
+  "Design reference files are not included in this repository.";
 const app = (...parts) =>
   fs.readFileSync(path.join(design.root, ...parts), "utf8");
 
-test("generated design files match their sources", async () => {
-  const text = design.css(tokens);
-  const rebuild = "Run `npm run design`.";
-  assert.equal(app("app", "tokens.css"), text, rebuild);
-  assert.equal(
-    await prettier.format(design.inject(html, text), { parser: "html" }),
-    html,
-    rebuild,
-  );
-  assert.equal(design.read("SCREENS.md"), design.catalog(groups), rebuild);
-});
-
-test("every screen has a reason, a picture and a place in the flows", () => {
-  const flows = design.read("FLOWS.md");
-  const ids = items.map((item) => item.id);
-  assert.equal(new Set(ids).size, ids.length, "Screen names must be unique.");
-  for (const { id, title, why, run } of items) {
-    assert.match(id, /^[a-z\d-]+$/);
-    assert.ok(title && why, `${id} needs a title and a reason.`);
-    assert.equal(typeof run, "function");
-    assert.ok(
-      fs.existsSync(design.file("screens", `${id}.jpg`)),
-      `Run \`npm run design:screens -- ${id}\`.`,
+test(
+  "generated design files match their sources",
+  { skip: unavailable },
+  async () => {
+    const tokens = JSON.parse(design.read("tokens.json"));
+    const html = design.read("prototype.html");
+    const groups = design.screens(html);
+    const text = design.css(tokens);
+    const rebuild = "Run `npm run design`.";
+    assert.equal(app("app", "tokens.css"), text, rebuild);
+    assert.equal(
+      await prettier.format(design.inject(html, text), { parser: "html" }),
+      html,
+      rebuild,
     );
-    assert.ok(flows.includes(`\`${id}\``), `Add ${id} to design/FLOWS.md.`);
-  }
-  assert.deepEqual(
-    fs.readdirSync(design.file("screens")).sort(),
-    ids.map((id) => `${id}.jpg`).sort(),
-    "Delete pictures of screens that no longer exist.",
-  );
-});
+    assert.equal(design.read("SCREENS.md"), design.catalog(groups), rebuild);
+  },
+);
 
-test("the component guide describes the prototype", () => {
-  const guide = design.read("COMPONENTS.md");
-  const ids = new Set(items.map((item) => item.id));
-  for (const section of guide.split("\n## ").slice(1)) {
-    const [name, , about] = section.split("\n");
-    const anchor = name.toLowerCase().replaceAll(" ", "-");
-    assert.ok(guide.includes(`(#${anchor})`), `List ${name} at the top.`);
-    const [parts, pictures = ""] = about.split("see ");
-    const selectors = [...parts.matchAll(/`([.#][\w.-]+)`/g)];
-    for (const [, selector] of selectors)
-      for (const part of selector.split(/(?=[.#])/))
-        assert.ok(
-          part[0] === "#"
-            ? html.includes(`"${part.slice(1)}"`) || html.includes(`${part} `)
-            : new RegExp(`\\${part}(?![\\w-])`).test(html),
-          `${name}: the prototype has no ${part}.`,
-        );
-    for (const [, id] of pictures.matchAll(/`([\w-]+)`/g))
-      assert.ok(ids.has(id), `${name}: there's no screen called ${id}.`);
-  }
-});
+test(
+  "every screen has a reason, a picture and a place in the flows",
+  { skip: unavailable },
+  () => {
+    const html = design.read("prototype.html");
+    const items = design.screens(html).flatMap((group) => group.items);
+    const flows = design.read("FLOWS.md");
+    const ids = items.map((item) => item.id);
+    assert.equal(new Set(ids).size, ids.length, "Screen names must be unique.");
+    for (const { id, title, why, run } of items) {
+      assert.match(id, /^[a-z\d-]+$/);
+      assert.ok(title && why, `${id} needs a title and a reason.`);
+      assert.equal(typeof run, "function");
+      assert.ok(
+        fs.existsSync(design.file("screens", `${id}.jpg`)),
+        `Run \`npm run design:screens -- ${id}\`.`,
+      );
+      assert.ok(flows.includes(`\`${id}\``), `Add ${id} to design/FLOWS.md.`);
+    }
+    assert.deepEqual(
+      fs.readdirSync(design.file("screens")).sort(),
+      ids.map((id) => `${id}.jpg`).sort(),
+      "Delete pictures of screens that no longer exist.",
+    );
+  },
+);
 
-test("links in the design documents work", () => {
+test(
+  "the component guide describes the prototype",
+  { skip: unavailable },
+  () => {
+    const html = design.read("prototype.html");
+    const items = design.screens(html).flatMap((group) => group.items);
+    const guide = design.read("COMPONENTS.md");
+    const ids = new Set(items.map((item) => item.id));
+    for (const section of guide.split("\n## ").slice(1)) {
+      const [name, , about] = section.split("\n");
+      const anchor = name.toLowerCase().replaceAll(" ", "-");
+      assert.ok(guide.includes(`(#${anchor})`), `List ${name} at the top.`);
+      const [parts, pictures = ""] = about.split("see ");
+      const selectors = [...parts.matchAll(/`([.#][\w.-]+)`/g)];
+      for (const [, selector] of selectors)
+        for (const part of selector.split(/(?=[.#])/))
+          assert.ok(
+            part[0] === "#"
+              ? html.includes(`"${part.slice(1)}"`) || html.includes(`${part} `)
+              : new RegExp(`\\${part}(?![\\w-])`).test(html),
+            `${name}: the prototype has no ${part}.`,
+          );
+      for (const [, id] of pictures.matchAll(/`([\w-]+)`/g))
+        assert.ok(ids.has(id), `${name}: there's no screen called ${id}.`);
+    }
+  },
+);
+
+test("links in the design documents work", { skip: unavailable }, () => {
   for (const [name, text] of [
     ["DESIGN.md", app("DESIGN.md")],
     ["AGENTS.md", app("AGENTS.md")],
@@ -81,7 +98,8 @@ test("links in the design documents work", () => {
       );
 });
 
-test("text can be read", () => {
+test("text can be read", { skip: unavailable }, () => {
+  const tokens = JSON.parse(design.read("tokens.json"));
   const parse = (name) => {
     const hex = tokens.color[name].$value.slice(1);
     const [r, g, b, a = 255] = hex.match(/../g).map((n) => parseInt(n, 16));
@@ -116,31 +134,35 @@ test("text can be read", () => {
       assert.ok(parseFloat($value) >= 13, `${name} is smaller than 13px.`);
 });
 
-test("app styles gain no raw colors, text sizes or corners", () => {
-  assert.equal(design.raw("a { color: #fff; border-radius: 4px }"), 2);
-  assert.equal(design.raw("a { color: var(--color-text) }"), 0);
-  const allowed = JSON.parse(design.read("legacy.json"));
-  for (const [name, count] of Object.entries(design.countRaw())) {
-    assert.ok(
-      count <= allowed[name],
-      `${name} has ${count} raw values and may have ${allowed[name]}. Use the names in app/tokens.css.`,
-    );
-    assert.equal(
-      count,
-      allowed[name],
-      `${name} improved. Run \`npm run design\` to keep it that way.`,
-    );
-  }
-  const styles = fs
-    .readdirSync(path.join(design.root, "app"), { recursive: true })
-    .filter((name) => /\.(css|html)$/.test(name))
-    .map((name) => `app/${name.replaceAll("\\", "/")}`)
-    .filter((name) => name !== "app/tokens.css");
-  for (const name of styles)
-    if (!(name in allowed))
-      assert.equal(
-        design.raw(app(name)),
-        0,
-        `${name} must use the names in app/tokens.css.`,
+test(
+  "app styles gain no raw colors, text sizes or corners",
+  { skip: unavailable },
+  () => {
+    assert.equal(design.raw("a { color: #fff; border-radius: 4px }"), 2);
+    assert.equal(design.raw("a { color: var(--color-text) }"), 0);
+    const allowed = JSON.parse(design.read("legacy.json"));
+    for (const [name, count] of Object.entries(design.countRaw())) {
+      assert.ok(
+        count <= allowed[name],
+        `${name} has ${count} raw values and may have ${allowed[name]}. Use the names in app/tokens.css.`,
       );
-});
+      assert.equal(
+        count,
+        allowed[name],
+        `${name} improved. Run \`npm run design\` to keep it that way.`,
+      );
+    }
+    const styles = fs
+      .readdirSync(path.join(design.root, "app"), { recursive: true })
+      .filter((name) => /\.(css|html)$/.test(name))
+      .map((name) => `app/${name.replaceAll("\\", "/")}`)
+      .filter((name) => name !== "app/tokens.css");
+    for (const name of styles)
+      if (!(name in allowed))
+        assert.equal(
+          design.raw(app(name)),
+          0,
+          `${name} must use the names in app/tokens.css.`,
+        );
+  },
+);

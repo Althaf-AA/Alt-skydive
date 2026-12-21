@@ -99,7 +99,8 @@ test("the portal confirms movement before allowing a click", (t) => {
     ["-I", "-B", path.join(__dirname, "gnome-pointer.py")],
     { timeout: 10000 },
   );
-  if (result.error?.code === "ENOENT") return t.skip("Python 3 is unavailable");
+  if (result.error?.code === "ENOENT" || result.status === 9009)
+    return t.skip("Python 3 is unavailable");
   assert.equal(result.status, 0, String(result.stderr));
 });
 

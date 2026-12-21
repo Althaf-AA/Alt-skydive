@@ -3,7 +3,14 @@
 const fs = require("node:fs");
 const { join } = require("node:path");
 const { model, modelDigest } = require("../app/whisper");
-const { compile, folder, digest, os, platform } = require("./native-build");
+const {
+  compile,
+  folder,
+  digest,
+  os,
+  platform,
+  arch,
+} = require("./native-build");
 
 const source = {
   url: "https://github.com/ggml-org/whisper.cpp",
@@ -65,6 +72,7 @@ async function main() {
   fs.mkdirSync(packaged, { recursive: true });
   for (const file of [...Object.keys(builds), model, "LICENSE"])
     fs.copyFileSync(join(output, file), join(packaged, file));
+  fs.writeFileSync(join(packaged, ".build-arch"), arch);
 }
 main().catch((e) => {
   console.error(e.message);

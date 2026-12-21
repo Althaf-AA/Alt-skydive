@@ -115,4 +115,4 @@ function folder(name) {
   fs.mkdirSync(output, { recursive: true });
   return output;
 }
-module.exports = { compile, folder, digest, os, platform };
+module.exports = { compile, folder, digest, os, platform, arch };

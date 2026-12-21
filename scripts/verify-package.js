@@ -1,15 +1,37 @@
 // Cross-packaging needs the destination's optional Koffi dependency too.
-const { existsSync } = require("node:fs");
+const { existsSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { verifySources } = require("./verify-sources");
 const { verifyWhisper } = require("./verify-programs");
-module.exports = async ({
-  appOutDir,
-  electronPlatformName,
-  arch,
-  packager,
-}) => {
+function verifyTargetArch(
+  platform,
+  target,
+  build = process.env.OPENSKY_BUILD_ARCH || process.arch,
+) {
+  if (platform !== "linux" && target !== build)
+    throw Error(
+      `The ${platform} package targets ${target}, but Whisper was built for ${build}. Set OPENSKY_BUILD_ARCH=${target} for both whisper and electron-builder.`,
+    );
+}
+
+async function afterPack({ appOutDir, electronPlatformName, arch, packager }) {
   const cpu = require("builder-util").Arch[arch];
+  if (electronPlatformName !== "linux") {
+    const marker = join(
+      packager.projectDir,
+      "vendor",
+      "whisper",
+      "package",
+      ".build-arch",
+    );
+    if (!existsSync(marker))
+      throw Error("Missing Whisper architecture marker. Run npm run whisper.");
+    verifyTargetArch(
+      electronPlatformName,
+      cpu,
+      readFileSync(marker, "utf8").trim(),
+    );
+  }
   const root =
     electronPlatformName === "darwin"
       ? join(
@@ -93,4 +115,6 @@ module.exports = async ({
         name +
         ". Install dependencies on the target platform before packaging.",
     );
-};
+}
+module.exports = afterPack;
+module.exports.verifyTargetArch = verifyTargetArch;

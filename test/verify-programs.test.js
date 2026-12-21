@@ -5,11 +5,41 @@ const fs = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { verifyPrograms } = require("../scripts/verify-programs");
+const { verifyTargetArch } = require("../scripts/verify-package");
 const { files, model } = require("../app/whisper");
 const { program } = require("../app/on-device");
 const { build } = require("../package.json");
 
 const digest = createHash("sha256").update("model").digest("hex");
+test("cross-architecture packages require a matching Whisper build", () => {
+  assert.throws(
+    () => verifyTargetArch("darwin", "arm64", "x64"),
+    /Set OPENSKY_BUILD_ARCH=arm64/,
+  );
+  assert.doesNotThrow(() => verifyTargetArch("darwin", "arm64", "arm64"));
+  assert.doesNotThrow(() => verifyTargetArch("win32", "x64", "x64"));
+  assert.doesNotThrow(() => verifyTargetArch("linux", "arm64", "x64"));
+});
+
+test("packaging rejects a Whisper build marker for a different CPU", async (t) => {
+  const projectDir = fs.mkdtempSync(join(tmpdir(), "opensky-arch-"));
+  t.after(() => fs.rmSync(projectDir, { recursive: true, force: true }));
+  const marker = join(projectDir, "vendor", "whisper", "package");
+  fs.mkdirSync(marker, { recursive: true });
+  fs.writeFileSync(join(marker, ".build-arch"), "x64");
+  const verifyPackage = require("../scripts/verify-package");
+  const arm64 = require("builder-util").Arch.arm64;
+  await assert.rejects(
+    verifyPackage({
+      appOutDir: projectDir,
+      electronPlatformName: "darwin",
+      arch: arm64,
+      packager: { projectDir },
+    }),
+    /Whisper was built for x64/,
+  );
+});
+
 for (const [platform, key] of [
   ["darwin", "mac"],
   ["win32", "win"],

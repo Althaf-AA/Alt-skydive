@@ -6,10 +6,10 @@
 
 **Control your desktop with your voice.** Ask Althaf to open an app, type a note or scroll through a page while you keep your hands free. Works in English, Hindi and Hinglish.
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Althaf-AA/althaf_skydive/releases/latest/download/Althaf-Windows-Setup.exe)
-[![Download for Mac](<https://img.shields.io/badge/Download-Mac%20(Apple%20silicon)-111111?style=for-the-badge&logo=apple&logoColor=white>)](https://github.com/Althaf-AA/althaf_skydive/releases/latest/download/Althaf-Mac-AppleSilicon.dmg)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Althaf-AA/Alt-skydive/releases/latest/download/Althaf-Windows-Setup.exe)
+[![Download for Mac](<https://img.shields.io/badge/Download-Mac%20(Apple%20silicon)-111111?style=for-the-badge&logo=apple&logoColor=white>)](https://github.com/Althaf-AA/Alt-skydive/releases/latest/download/Althaf-Mac-AppleSilicon.dmg)
 
-<img src="media/home.png" width="900" alt="Althaf home screen in the Doomsday theme" />
+<img src="media/home.png" width="900" alt="Althaf home screen in its dark green theme" />
 
 </div>
 
@@ -17,11 +17,11 @@
 
 | Platform                   | File                                                                                                                            | Notes                                                |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **Windows 10/11** (64-bit) | [Althaf-Windows-Setup.exe](https://github.com/Althaf-AA/althaf_skydive/releases/latest/download/Althaf-Windows-Setup.exe)       | Installer. Adds Althaf to the Start menu.            |
-| **Windows** (portable)     | [Althaf-Windows-Portable.zip](https://github.com/Althaf-AA/althaf_skydive/releases/latest/download/Althaf-Windows-Portable.zip) | Unzip anywhere and run `Althaf.exe`. No install.     |
-| **macOS** (Apple silicon)  | [Althaf-Mac-AppleSilicon.dmg](https://github.com/Althaf-AA/althaf_skydive/releases/latest/download/Althaf-Mac-AppleSilicon.dmg) | Open the disk image and drag Althaf to Applications. |
+| **Windows 10/11** (64-bit) | [Althaf-Windows-Setup.exe](https://github.com/Althaf-AA/Alt-skydive/releases/latest/download/Althaf-Windows-Setup.exe)       | Installer. Adds Althaf to the Start menu.            |
+| **Windows** (portable)     | [Althaf-Windows-Portable.zip](https://github.com/Althaf-AA/Alt-skydive/releases/latest/download/Althaf-Windows-Portable.zip) | Unzip anywhere and run `Althaf.exe`. No install.     |
+| **macOS** (Apple silicon)  | [Althaf-Mac-AppleSilicon.dmg](https://github.com/Althaf-AA/Alt-skydive/releases/latest/download/Althaf-Mac-AppleSilicon.dmg) | Open the disk image and drag Althaf to Applications. |
 
-All versions are on the [Releases page](https://github.com/Althaf-AA/althaf_skydive/releases). The update icon at the top turns yellow when a new version is available.
+All versions are on the [Releases page](https://github.com/Althaf-AA/Alt-skydive/releases). The update icon at the top turns yellow when a new version is available.
 
 **First launch:** release builds are signed and notarized where supported. Add the required GitHub signing secrets before building a release; unsigned or ad-hoc builds are not published. Voice and desktop control need Microphone, Screen Recording and Accessibility permissions.
 
@@ -33,7 +33,7 @@ All versions are on the [Releases page](https://github.com/Althaf-AA/althaf_skyd
 - 🖱️ **Clicks like a human.** If a click misses or the page changes, Althaf looks again and tries another way.
 - 🙌 **Hands-free by default.** Althaf acts without asking for approval. Press **Esc** or **Stop** to interrupt. To review actions first, use **Connections → Approvals**.
 - 🧩 **Floating bar.** Press **Ctrl + Space** (Windows) to type a command from anywhere.
-- 🎨 **Doomsday theme.** A dark, green-lit look with your own assistant name. Change it under **Voice → Assistant name**.
+- 🎨 **Althaf's look.** A dark, green-lit theme with your chosen assistant name. Change it under **Voice → Assistant name**.
 
 ## Getting started
 
@@ -75,8 +75,8 @@ You need [Node.js 22.13+](https://nodejs.org), Git, CMake and a C++ toolchain
 (Visual Studio Build Tools on Windows or Xcode Command Line Tools on macOS).
 
 ```bash
-git clone https://github.com/Althaf-AA/althaf_skydive.git
-cd althaf_skydive
+git clone https://github.com/Althaf-AA/Alt-skydive.git
+cd Alt-skydive
 npm ci
 npm run whisper       # build the local speech server and download its model
 npm start            # run Althaf in development
@@ -89,6 +89,13 @@ Mac builds must be made on a Mac (`npm run whisper` followed by
 speech server automatically. Releases are built by GitHub Actions when a
 version tag such as `v0.6.2` is pushed. See
 [.github/workflows/release.yml](.github/workflows/release.yml).
+For cross-architecture builds, set `OPENSKY_BUILD_ARCH` to the target (`x64` or
+`arm64`) when building Whisper; packaging verifies the architecture matches.
+
+To publish a signed release, add these repository Actions secrets:
+`WINDOWS_CERTIFICATE_BASE64`, `WINDOWS_CERTIFICATE_PASSWORD`,
+`MAC_CERTIFICATE_BASE64`, `MAC_CERTIFICATE_PASSWORD`, `APPLE_ID`,
+`APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`.
 
 ---
 
